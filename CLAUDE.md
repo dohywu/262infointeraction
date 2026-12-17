@@ -10,6 +10,7 @@
 
 ## 화면 흐름 (hash 라우트)
 `#intro` → `#checkout`(결제 페이지 + sem 시트) → `#home` → 메뉴 → `#saved` / `#goals` / `#pieces`
+- Home으로 갈 때는(Intro에서 올 때 제외) `genie()`가 떠나는 화면을 Home 필 자리로 빨아들여요(맥 지니 효과, 620ms, `clip-path` + `scaleY`). `prefers-reduced-motion`이면 그냥 페이드예요.
 - URL에 `#home`처럼 해시를 직접 붙이면 그 화면에서 바로 시작해요. 화면을 옮겨도 URL에는 해시를 쓰지 않아요. 써 두면 새로고침하거나 홈 화면 앱을 다시 열 때 결제 화면을 건너뛰기 때문이에요. `?debug`를 붙이면 센서 값이 표시돼요.
 - 화면마다 `hooks[id] = {enter, leave}`가 있고, 매 프레임 처리는 `loop()`에서 화면별 `xxxFrame()`을 불러요.
 
@@ -28,7 +29,7 @@ HAPTICS · SOUND · MOTION · LAYOUT/SCALE · NAV · SHAPE HELPERS · INTRO · C
 - 모든 화면은 393×852 디자인 좌표로 그렸어요. `layout()`이 모바일에서는 폭에 맞춰 `#dev`를 scale해요. 데스크톱에서는 폰 프레임으로 보여요.
 - 상단바: 가짜 상태바(9:41, 신호, 와이파이, 배터리)·아일랜드·홈 인디케이터는 `#chrome` 하나뿐이고 데스크톱 프레임에서만 보여요. 화면별로 따로 두지 마세요. 결제 화면에서는 `.dark`(검은 글자), Intro/Home/Goals에서는 `.clear`(배경 없음)로 바뀌어요.
 - 모바일 상단: `#safeProbe`로 `env(safe-area-inset-top)`을 읽어 `--safeT`에 넣고, `--crop = 54 - max(safeT, 10)`로 디자인의 54px 상태바 자리를 실제 상태바로 바꿔요. Safari에서는 safeT가 0이고, 홈 화면 앱(black-translucent)에서는 약 59예요. 결제 화면은 흰 배경이라 safeT 높이만큼 검은 띠(`.cksafe`)를 깔아 흰 상태바 글자가 보이게 해요.
-- 비율: 고정 화면(Home, Goals)은 더 이상 높이에 맞춰 줄이지 않아요(`--fit`은 항상 1). 대신 `.stagescroll > .stagebox`로 감싸서, 화면이 짧으면 전체 폭 그대로 세로 스크롤돼요. 그래서 모든 화면의 폭이 같아요. **예외: Home**은 카드 3장이 다 보여야 해서(사용자 요청, Safari 툴바에 잘림), 화면이 짧으면 `--hfit = min(1, H/(835-crop))`로 높이에 맞춰 줄이고 가운데 정렬해요(`#home .stage{--fit:var(--hfit)}`).
+- 비율: 고정 화면(Home, Goals)은 더 이상 높이에 맞춰 줄이지 않아요(`--fit`은 항상 1). 대신 `.stagescroll > .stagebox`로 감싸서, 화면이 짧으면 전체 폭 그대로 세로 스크롤돼요. 그래서 모든 화면의 폭이 같아요. **Home도 폭은 100%예요**(사용자 요청: 옆 여백이 다른 화면과 같아야 해요. 줄이기(`--hfit`)는 없앴어요). 화면이 짧으면 카드 크기는 그대로 두고 `layout()`이 제목과 카드를 위로 올려 조금 더 겹쳐서(사용자가 고른 방식) 3장이 다 보이게 해요. 698 높이(Safari)에서 확인했어요.
 - 테스트할 때 미리보기가 data: URL이면 `?inset=`이 사라져요. 그럴 땐 `#safeProbe`의 height를 바꾸고 resize 이벤트를 보내세요.
 - 포인터 좌표를 디자인 좌표로 바꿀 때는 `local(e, el)`을 쓰세요. transform이 걸려 있어서 clientX를 그대로 쓰면 어긋나요.
 - 여백 기준은 Saved Money예요: 좌우 20px, Back 위쪽 26 · 제목 55.5 · 부제 95.5(크롭 후 화면 좌표). Goals와 Pieces도 여기에 맞췄어요. Home 제목은 Back 버튼이 없어서 그대로 둬요.
