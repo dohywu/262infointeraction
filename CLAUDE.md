@@ -1,6 +1,6 @@
 # sem: 인터랙티브 웹 프로토타입 (Claude Code 인수인계)
 
-이 폴더의 `index.html` 하나가 앱 전체예요. 빌드 도구도 의존성도 없어요. 이 문서는 다음 Claude Code 세션이 이어서 작업할 때 알아야 할 것들을 정리한 거예요.
+앱은 `index.html`(마크업) + `css/` + `js/` + `fonts/`로 나뉘어 있어요. 빌드 도구도 의존성도 없어요. 이 문서는 다음 Claude Code 세션이 이어서 작업할 때 알아야 할 것들을 정리한 거예요.
 
 ## 프로젝트 맥락
 - 26-2 정보인터랙션디자인워크숍 P3 과제, 앱 이름은 **sem**이에요. 쇼핑몰 결제 버튼을 가로채는 Safari 확장 서비스예요. 충동구매하려던 물건은 '조각(piece)'이 되어 72시간 보류되고, 사용자는 가짜로 결제(밀어서 결제, 띵 소리)해서 결제했다는 감각만 느껴요. 실제 돈은 '모은 돈'으로 쌓여요.
@@ -22,10 +22,14 @@
 | 메뉴 | Home 필을 0.26초 누르거나 Home에서 아무 곳이나 0.42초 누르면 열려요. 끌어서 고르고 손을 떼면 이동해요. 위 3개 중 하나를 고르면 `SEL[k]` 좌표(Figma 606:8651의 두 번째 프레임)로 바뀌어요: 고른 버블은 커지고 나머지 둘은 작아지면서 고른 쪽 반대로 밀려나요. Goals는 Saved의 좌우 반전, Pieces 선택은 디자인에 없어서 양옆을 바깥으로 밀어요. 메뉴가 열려 있으면 `touchmove`를 막아요(안 막으면 Home에서 끌 때 pointercancel이 나요). 기울여서도 고를 수 있어요. 좌표는 `BASE`/`BIG`/`SMALL`(Figma 값)에 있어요. |
 | saved | 1W/1M/1Y/All 모핑(`setRange`), 그래프 문지르기, 카운트업, 카드 광택이 기울기를 따라 움직여요. |
 | goals | **BI 외곽은 252×300 고정이고 휠은 액체 높이만 바꿔요**(사용자 요청). 디자인은 Figma 612:274 "Set Goals · glow"예요(다른 세션에서 아티팩트에 직접 반영한 것을 로컬로 가져왔어요). 휠은 3D 드럼이고 1칸은 $300(`STEP`), 범위는 $1.5K~$15K, 5칸($1.5K)마다 라벨이 붙어요. 관성, 스냅, 틱이 있고 5칸마다와 이전 목표를 지날 때 medium 햅틱이 와요. 액체가 글자 뒤로 오면 글자색이 어둡게 바뀌어요. 액체는 기울기와 흔들기에 출렁여요(`G.slosh`). 손을 떼면 `commitGoal()`이 토스트를 띄워요. |
-| pieces | 디자인은 Figma 617:12052(Total), 617:12803(Fashion), 617:13004(Tech) "Pieces · Collection v3"예요. 위쪽은 카테고리 카드 3장 캐러셀(Total 32 = `STATE.pieces`, Fashion 26, Tech 18)이에요. 좌우로 밀거나 옆 카드를 탭하면 넘어가고, 넘어가는 동안 세 카드의 색(라임/시안/오렌지 `.pcbg.t0~t2`)이 함께 섞여요. 카드 크기와 비율은 고정이고 기울기에는 이동과 작은 회전만 써요. 숫자 폰트는 Zen Dots(Google), OnulDDot S07(로컬 otf를 숫자만 서브셋해 base64로 넣음), Anton(Google)이고, 라벨/Details는 Pretendard 서브셋이에요. 카드 안 위치값은 각 Figma 프레임 기준 그대로예요. 가운데 카드(Total/Fashion/Tech)를 넘기면 Live, November, Earlier가 그 카테고리만 남아요(`inCat`, 항목마다 `f`/`t`/`o`). Earlier의 카테고리별 점과 금액은 목업으로 만든 값이에요. 필터(All/Let go/Holding/Shipping)는 Live와 November를 같이 걸러요. Live에 해당하는 게 없으면(Let go) `.pcempty` 회색 박스를 띄워요. 카드가 하나만 남으면 353px 전체 폭으로 늘어나요(트랙 폭 `trkW`). Live 트랙은 Figma SVG와 같은 모양을 남은 시간으로 다시 그려요. 흔들면 카드가 튀어요(`pcK`). Details는 Home과 같은 liquid glass예요(`liquidGlass(..., 105.729, 29)`, 렌즈 안 카드는 `pcCardSVG`로 다시 그리고 테마 섞임도 따라가요). Details를 누르면 Live로 스크롤해요. 하단 블러 밴드와 Home 필은 Goals와 같은 스타일이고, 밴드 블러는 마스크로 위 0%에서 아래 100%로 자연스럽게 짙어져요. |
+| pieces | 디자인은 Figma 617:12052(Total), 617:12803(Fashion), 617:13004(Tech) "Pieces · Collection v3"예요. 위쪽은 카테고리 카드 3장 캐러셀(Total 32 = `STATE.pieces`, Fashion 26, Tech 18)이에요. 좌우로 밀거나 옆 카드를 탭하면 넘어가고, 넘어가는 동안 세 카드의 색(라임/시안/오렌지 `.pcbg.t0~t2`)이 함께 섞여요. 카드 크기와 비율은 고정이고 기울기에는 이동과 작은 회전만 써요. 숫자 폰트는 Zen Dots(Google), OnulDDot S07(로컬 otf를 숫자만 서브셋한 `fonts/sem-ddot.woff`), Anton(Google)이고, 라벨/Details는 Pretendard 서브셋이에요. 카드 안 위치값은 각 Figma 프레임 기준 그대로예요. 가운데 카드(Total/Fashion/Tech)를 넘기면 Live, November, Earlier가 그 카테고리만 남아요(`inCat`, 항목마다 `f`/`t`/`o`). Earlier의 카테고리별 점과 금액은 목업으로 만든 값이에요. 필터(All/Let go/Holding/Shipping)는 Live와 November를 같이 걸러요. Live에 해당하는 게 없으면(Let go) `.pcempty` 회색 박스를 띄워요. 카드가 하나만 남으면 353px 전체 폭으로 늘어나요(트랙 폭 `trkW`). Live 트랙은 Figma SVG와 같은 모양을 남은 시간으로 다시 그려요. 흔들면 카드가 튀어요(`pcK`). Details는 Home과 같은 liquid glass예요(`liquidGlass(..., 105.729, 29)`, 렌즈 안 카드는 `pcCardSVG`로 다시 그리고 테마 섞임도 따라가요). Details를 누르면 Live로 스크롤해요. 하단 블러 밴드와 Home 필은 Goals와 같은 스타일이고, 밴드 블러는 마스크로 위 0%에서 아래 100%로 자연스럽게 짙어져요. |
 
-## 코드 지도 (`index.html` 안의 `/* ===== X ===== */` 구역)
-HAPTICS · SOUND · MOTION · LAYOUT/SCALE · NAV · SHAPE HELPERS · INTRO · CHECKOUT/SHEET · HOME · MENU · SAVED MONEY · SET GOALS · PIECES · SHEET CARD TILT · LOOP · BOOT
+## 코드 지도
+- `index.html`: 마크업만 있어요(인라인 SVG 필터 포함).
+- `css/`: `base` · `intro` · `checkout` · `home` · `menu` · `saved` · `goals` · `pieces`. `<link>` 순서가 캐스케이드 순서라 바꾸지 마세요.
+- `js/`: `util` · `haptics` · `sound` · `motion` · `layout` · `nav` · `shapes` · `intro` · `checkout` · `home` · `menu` · `saved` · `goals` · `pieces` · `main`(SHEET CARD TILT, LOOP, BOOT).
+- JS는 모듈이 아닌 일반 `<script>`예요. 그래야 `file://`로 열어도 돌아가요. 최상위 `const`/`function`은 파일끼리 공유돼요. 파일이 로드될 때 바로 실행되는 코드는 뒤 파일의 것을 참조할 수 없어요. `main.js`는 항상 마지막이에요.
+- `fonts/`: Pieces에서 쓰는 서브셋 woff 3개예요(`css/pieces.css`의 `@font-face`).
 - 모든 화면은 393×852 디자인 좌표로 그렸어요. `layout()`이 모바일에서는 폭에 맞춰 `#dev`를 scale해요. 데스크톱에서는 폰 프레임으로 보여요.
 - 상단바: 가짜 상태바(9:41, 신호, 와이파이, 배터리)·아일랜드·홈 인디케이터는 `#chrome` 하나뿐이고 데스크톱 프레임에서만 보여요. 화면별로 따로 두지 마세요. 결제 화면에서는 `.dark`(검은 글자), Intro/Home/Goals에서는 `.clear`(배경 없음)로 바뀌어요.
 - 모바일 상단: `#safeProbe`로 `env(safe-area-inset-top)`을 읽어 `--safeT`에 넣고, `--crop = 54 - max(safeT, 10)`로 디자인의 54px 상태바 자리를 실제 상태바로 바꿔요. Safari에서는 safeT가 0이고, 홈 화면 앱(black-translucent)에서는 약 59예요. 결제 화면은 흰 배경이라 safeT 높이만큼 검은 띠(`.cksafe`)를 깔아 흰 상태바 글자가 보이게 해요.
@@ -48,7 +52,7 @@ HAPTICS · SOUND · MOTION · LAYOUT/SCALE · NAV · SHAPE HELPERS · INTRO · C
 
 ## 호스팅
 - Claude 아티팩트(slug `51fdb111-7b51-4ebb-abfc-ac38f9b02f53`)는 sandbox iframe이라 **모션 센서가 차단돼요.** 터치와 마우스 대체 동작만 확인할 수 있어요.
-- 아이폰에서 자이로를 쓰려면 일반 HTTPS 주소가 필요해요. 예: Netlify Drop에 파일을 끌어다 놓기, 또는 공개 GitHub 저장소 + Pages. 홈 화면에 추가하면 전체 화면으로 열려요(meta 설정 있음).
+- 아이폰에서 자이로를 쓰려면 일반 HTTPS 주소가 필요해요. 예: Netlify Drop에 폴더를 끌어다 놓기(`index.html`, `css/`, `js/`, `fonts/`가 모두 필요해요), 또는 공개 GitHub 저장소 + Pages. 홈 화면에 추가하면 전체 화면으로 열려요(meta 설정 있음).
 - 실제 아이폰 테스트는 아직 하지 않았어요. 축 방향, 진동 세기, Safari 주소창 높이에 따른 맞춤을 확인해야 해요.
 
 ## 테스트 방법 (지금까지 쓴 방식)

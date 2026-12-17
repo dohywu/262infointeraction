@@ -1,0 +1,74 @@
+/* set goals (Figma 612:274) */
+#goals .back {
+  color: #d9ff45;
+}
+#goals .gsub {
+  width: 280px;
+  max-width: none;
+  font: 400 14px/17px var(--f);
+  color: rgba(255, 255, 255, 0.55);
+}
+#goals .wheel {
+  position: absolute;
+  left: 262px;
+  top: 250px;
+  width: 131px;
+  height: 380px;
+  touch-action: none;
+  cursor: ns-resize;
+  outline: none;
+  z-index: 5;
+}
+.gtxt {
+  position: absolute;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.25s;
+}
+.gchip {
+  position: absolute;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  background: #24300a;
+  color: #c8ff3d;
+  font: 500 12px/22px var(--f);
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+.gcl {
+  position: absolute;
+  left: 345px;
+  top: 432px;
+  font: 600 13px/16px var(--f);
+  color: #c8ff3d;
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+#goals .band {
+  height: 141px;
+  background: none;
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000);
+  mask-image: linear-gradient(to bottom, transparent, #000);
+}
+#goals .homepill,
+#pieces .homepill {
+  border-radius: 40px;
+  background:
+    radial-gradient(
+      60% 80% at 50% 50%,
+      rgba(110, 117, 32, 0.6),
+      rgba(110, 117, 32, 0)
+    ),
+    linear-gradient(180deg, rgba(137, 150, 1, 0), rgba(137, 150, 1, 1)),
+    #000;
+  box-shadow:
+    0 0 90px rgba(230, 242, 74, 0.3),
+    inset 0 0 28px rgba(200, 212, 58, 0.55),
+    inset 0 1px 3px rgba(242, 248, 168, 0.35);
+  color: #adc474;
+  font: 600 16.9px/49px var(--f);
+}

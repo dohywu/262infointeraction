@@ -1,0 +1,118 @@
+/* ---------- home ---------- */
+#home {
+  background: #000;
+}
+.h1 {
+  position: absolute;
+  left: 20px;
+  top: 90px;
+  font: 700 28px/36px var(--f);
+  letter-spacing: -0.8px;
+}
+.stack {
+  position: absolute;
+  inset: 0;
+  perspective: 1000px;
+  perspective-origin: 50% 45%;
+}
+.layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 393px;
+  height: 852px;
+  transform-style: preserve-3d;
+  will-change: transform;
+  pointer-events: none;
+}
+.layer > * {
+  pointer-events: auto;
+}
+.layer svg.shape {
+  position: absolute;
+  overflow: visible;
+  transform: translateZ(0);
+}
+.sheenL {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none !important;
+  transform: translateZ(0);
+}
+.sheenL .sheen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  will-change: transform;
+}
+.glass .lens {
+  transform: translateZ(0);
+}
+.t-c {
+  position: absolute;
+  left: 0;
+  width: 393px;
+  text-align: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.glass {
+  position: absolute;
+  height: 31px;
+  width: 112px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 12.7px var(--f);
+  letter-spacing: -0.38px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow:
+    inset 0 0 8px rgba(255, 255, 255, 0.14),
+    0 3px 10px rgba(0, 0, 0, 0.16);
+}
+/* liquid glass: .lens is the card behind, re-drawn through a refraction map (see liquidGlass) */
+.glass .lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.glass:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.22) 22%,
+    rgba(255, 255, 255, 0) 45%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.25) 82%,
+    rgba(255, 255, 255, 0.75) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.chip {
+  position: absolute;
+  background: var(--olive);
+  color: var(--lime2);
+  font: 600 10px var(--f);
+  padding: 3px 7px 4px;
+  border-radius: 20px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: left 0.12s;
+}
