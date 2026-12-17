@@ -10,7 +10,7 @@
 
 ## 화면 흐름 (hash 라우트)
 `#intro` → `#checkout`(결제 페이지 + sem 시트) → `#home` → 메뉴 → `#saved` / `#goals` / `#pieces`
-- Home으로 갈 때는(Intro에서 올 때 제외) `genie()`가 떠나는 화면을 Home 필 자리로 빨아들여요(맥 지니 효과, 620ms, `clip-path` + `scaleY`). `prefers-reduced-motion`이면 그냥 페이드예요.
+- Home으로 갈 때는(Intro에서 올 때 제외) `genie()`가 떠나는 화면을 Home 필 자리로 빨아들여요(맥 지니 효과, 760ms, `clip-path` + `scaleY`). `prefers-reduced-motion`이면 그냥 페이드예요.
 - URL에 `#home`처럼 해시를 직접 붙이면 그 화면에서 바로 시작해요. 화면을 옮겨도 URL에는 해시를 쓰지 않아요. 써 두면 새로고침하거나 홈 화면 앱을 다시 열 때 결제 화면을 건너뛰기 때문이에요. `?debug`를 붙이면 센서 값이 표시돼요.
 - 화면마다 `hooks[id] = {enter, leave}`가 있고, 매 프레임 처리는 `loop()`에서 화면별 `xxxFrame()`을 불러요.
 

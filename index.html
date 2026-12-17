@@ -87,6 +87,10 @@
           0 0 0 11px #3a3a3a,
           0 40px 80px rgba(0, 0, 0, 0.35);
       }
+      .scr.genie * {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
       .scr {
         position: absolute;
         inset: 0;
@@ -3005,15 +3009,15 @@
           });
           /* Home keeps the same width (and side margins) as every other screen. On a short viewport (Safari with its toolbars)
              the tiles overlap a little more so all three stay visible: sizes and shapes never change. */
-          const need = mobile ? Math.max(0, 795 - (H + crop)) : 0; /* 795 = stage y where the bottom card's countdown still shows */
-          const up = Math.min(need, 24) /* title + all tiles */,
+          const need = mobile ? Math.max(0, 825 - (H + crop)) : 0; /* 825 = just under the bottom card (ends at 821), so its edge isn't cut */
+          const up = Math.min(Math.max(0, need - 30), 24) /* title + all tiles */,
             c = Math.min((need - up) / 2, 18) /* 2nd tile over the 1st */,
             l = Math.min(need - up - c, 22); /* 3rd tile over the 2nd */
           const lift = { '#home .h1': up, '#Lsaved': up, '#Lcol': up + c, '#Lleft': up + c + l };
           for (const k in lift) $(k).style.marginTop = -lift[k] + 'px';
           const hb = $('#home .stagebox');
           /* very short screens (need left over) can still scroll */
-          if (hb) hb.style.height = (need ? Math.max(H, 795 - up - c - l - crop) : 852 - crop) + 'px';
+          if (hb) hb.style.height = (need ? Math.max(H, 825 - up - c - l - crop) : 852 - crop) + 'px';
         }
         $$('#home>.stage,#goals>.stage').forEach((st) => {
           const sc = document.createElement('div');
@@ -3042,23 +3046,26 @@
           const W = 393,
             h = el.offsetHeight,
             ty = h - 58, /* centre of the Home pill */
-            neck = 34,
-            DUR = 620;
+            DUR = 760;
           const clamp01 = (v) => Math.min(1, Math.max(0, v));
-          const io = (v) => (v < 0.5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2);
+          const smooth = (v) => v * v * (3 - 2 * v);
           let raf = 0;
           Object.assign(el.style, {
             transition: 'none',
             visibility: 'visible',
             opacity: '1',
             zIndex: '50',
+            willChange: 'transform, clip-path, opacity',
             transformOrigin: '0 0',
             pointerEvents: 'none',
           });
           /* most screens are see-through; give the leaving one a solid sheet so Home doesn't bleed into it */
           if (getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)')
             el.style.backgroundColor = '#000';
+          /* backdrop blur is re-computed on every frame of the squeeze: drop it while the screen is leaving */
+          el.classList.add('genie');
           genieEnd = () => {
+            el.classList.remove('genie');
             cancelAnimationFrame(raf);
             genieEnd = null;
             for (const k of [
@@ -3068,38 +3075,44 @@
               'zIndex',
               'transformOrigin',
               'pointerEvents',
+              'willChange',
               'backgroundColor',
               'transform',
               'clipPath',
             ])
               el.style[k] = '';
           };
-          const t0 = performance.now();
+          /* time advances at most 2 frames per tick, so a slow frame slows the motion instead of jumping */
+          let t = 0,
+            last = 0;
           const frame = (now) => {
-            const t = clamp01((now - t0) / DUR);
-            const sq = io(clamp01(t / 0.6)) /* sides pinch first */,
-              sl = io(clamp01((t - 0.22) / 0.78)); /* then everything slides down */
+            if (last) t = clamp01(t + Math.min(34, now - last) / DUR);
+            last = now;
+            const sq = smooth(clamp01(t / 0.7)) /* sides pinch first */,
+              v = clamp01((t - 0.1) / 0.9),
+              sl = v * v * (2 - v); /* then it slides down, speeding up like suction */
             const top = sl * ty,
-              bot = h + (ty + 14 - h) * sl,
-              span = Math.max(1, bot - top);
+              bot = h + (ty + 6 - h) * sl,
+              span = Math.max(1, bot - top),
+              neck = 70 * (1 - smooth(clamp01((t - 0.3) / 0.7))) + 6; /* the mouth closes to a point */
             const R = [],
               L = [];
-            for (let i = 0; i <= 24; i++) {
-              const y = top + (span * i) / 24,
-                u = clamp01(y / ty),
-                k = u * u * (3 - 2 * u);
+            for (let i = 0; i <= 40; i++) {
+              const y = top + (span * i) / 40,
+                k = smooth(clamp01(y / ty));
               const half = W / 2 - (W / 2 - neck / 2) * sq * k;
-              const ly = ((i / 24) * h).toFixed(1);
-              R.push(`${(W / 2 + half).toFixed(1)}px ${ly}px`);
-              L.unshift(`${(W / 2 - half).toFixed(1)}px ${ly}px`);
+              const ly = ((i / 40) * h).toFixed(2);
+              R.push(`${(W / 2 + half).toFixed(2)}px ${ly}px`);
+              L.unshift(`${(W / 2 - half).toFixed(2)}px ${ly}px`);
             }
             el.style.clipPath = `polygon(${R.concat(L).join(',')})`;
-            el.style.transform = `translateY(${top.toFixed(1)}px) scaleY(${(span / h).toFixed(4)})`;
-            el.style.opacity = String(1 - clamp01((t - 0.86) / 0.14));
+            el.style.transform = `translate3d(0,${top.toFixed(2)}px,0) scaleY(${(span / h).toFixed(5)})`;
+            el.style.opacity = String(1 - smooth(clamp01((t - 0.62) / 0.38)));
             if (t < 1) raf = requestAnimationFrame(frame);
             else genieEnd();
           };
-          frame(t0);
+          /* start on the next frame: Home's own setup work must not eat the first part of the motion */
+          raf = requestAnimationFrame(frame);
         }
         function go(id, mode = 'push') {
           if (id === cur) return;
